@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy First Meetup ❤️</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@500;600&display=swap');
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden}
+body{
+  font-family:"DM Sans",sans-serif;
+  background:#09080d;
+  color:#fff;
+}
+
+.scene{
+  position:fixed;inset:0;
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;
+  background:
+    radial-gradient(circle at 50% 45%,rgba(255,77,129,.16),transparent 28%),
+    radial-gradient(circle at 20% 20%,rgba(168,85,247,.12),transparent 24%),
+    #09080d;
+  transition:opacity .8s ease, transform 1s ease;
+}
+.scene.hide{opacity:0;transform:scale(1.08);pointer-events:none}
+
+.stars,.hearts{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.star{
+  position:absolute;width:3px;height:3px;border-radius:50%;
+  background:#fff;opacity:.55;animation:twinkle 2.5s infinite ease-in-out;
+}
+@keyframes twinkle{50%{opacity:.12;transform:scale(.5)}}
+
+.intro{text-align:center;z-index:5;padding:24px}
+.small{
+  letter-spacing:4px;text-transform:uppercase;font-size:11px;
+  color:#d8b9c6;margin-bottom:18px;
+}
+.intro h1{
+  font-family:"Playfair Display",serif;
+  font-size:clamp(38px,8vw,72px);font-weight:600;
+  line-height:1.05;margin-bottom:14px;
+}
+.intro h1 span{
+  color:#ff6b9a;
+  text-shadow:0 0 30px rgba(255,107,154,.4);
+}
+.intro p{color:#bdb6bd;margin-bottom:30px}
+
+.open-btn{
+  border:1px solid rgba(255,255,255,.2);
+  color:#fff;background:rgba(255,255,255,.08);
+  padding:14px 24px;border-radius:999px;
+  font-size:14px;cursor:pointer;
+  backdrop-filter:blur(12px);
+  transition:.3s;
+}
+.open-btn:hover{transform:translateY(-3px);background:rgba(255,255,255,.14)}
+
+.envelope-wrap{
+  position:absolute;left:50%;top:50%;
+  transform:translate(-50%,-50%);
+  width:min(360px,78vw);height:240px;
+  perspective:1000px;
+  z-index:6;
+  opacity:0;pointer-events:none;
+}
+.envelope-wrap.show{opacity:1;pointer-events:auto}
+.envelope{
+  position:relative;width:100%;height:100%;
+  transform-style:preserve-3d;
+  filter:drop-shadow(0 30px 35px rgba(0,0,0,.5));
+}
+.env-back{
+  position:absolute;inset:0;border-radius:12px;
+  background:linear-gradient(145deg,#6d193b,#2a0d1e);
+  border:1px solid rgba(255,255,255,.12);
+}
+.env-front{
+  position:absolute;left:0;right:0;bottom:0;height:62%;
+  background:linear-gradient(145deg,#8f244d,#45132d);
+  clip-path:polygon(0 0,50% 65%,100% 0,100% 100%,0 100%);
+  border-radius:0 0 12px 12px;
+  z-index:3;
+}
+.flap{
+  position:absolute;left:0;right:0;top:0;height:63%;
+  background:linear-gradient(145deg,#b63d68,#641633);
+  clip-path:polygon(0 0,100% 0,50% 100%);
+  transform-origin:top center;
+  transition:transform 1s cubic-bezier(.2,.8,.2,1);
+  z-index:5;
+}
+.envelope.open .flap{transform:rotateX(180deg)}
+.seal{
+  position:absolute;left:50%;top:50%;
+  transform:translate(-50%,-35%);
+  width:55px;height:55px;border-radius:50%;
+  display:grid;place-items:center;
+  background:#ff4f82;
+  box-shadow:0 8px 25px rgba(255,79,130,.35);
+  z-index:7;transition:.5s;
+}
+.envelope.open .seal{opacity:0;transform:translate(-50%,-35%) scale(.5)}
+
+.card{
+  position:absolute;left:7%;right:7%;top:20px;height:205px;
+  border-radius:10px;
+  background:linear-gradient(145deg,#fff,#fff5f8);
+  color:#2a1820;
+  z-index:2;
+  transform:translateY(55px);
+  transition:transform 1s .35s cubic-bezier(.2,.8,.2,1);
+  box-shadow:0 15px 35px rgba(0,0,0,.25);
+  padding:25px;text-align:center;
+}
+.envelope.open .card{transform:translateY(-125px)}
+.card .mini{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:#9c6579}
+.card h2{font-family:"Playfair Display",serif;font-size:27px;margin:9px 0;color:#6e1c3c}
+.card .date{font-weight:700;color:#d83e6e}
+
+.final{
+  position:absolute;inset:0;
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;transform:scale(.94);
+  pointer-events:none;transition:opacity 1s,transform 1s;
+  z-index:10;
+  padding:22px;
+}
+.final.show{opacity:1;transform:scale(1);pointer-events:auto}
+.final-card{
+  width:min(650px,94vw);
+  min-height:520px;
+  padding:clamp(30px,6vw,60px);
+  border:1px solid rgba(255,255,255,.14);
+  border-radius:28px;
+  background:linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.035));
+  backdrop-filter:blur(22px);
+  box-shadow:0 30px 80px rgba(0,0,0,.45);
+  text-align:center;
+  position:relative;
+  overflow:hidden;
+}
+.final-card:before{
+  content:"";position:absolute;width:280px;height:280px;
+  border-radius:50%;background:rgba(255,74,126,.15);
+  filter:blur(55px);left:50%;top:20px;transform:translateX(-50%);
+}
+.badge{
+  position:relative;display:inline-block;
+  padding:8px 14px;border:1px solid rgba(255,255,255,.14);
+  border-radius:999px;color:#f7b6ca;font-size:11px;
+  letter-spacing:2px;text-transform:uppercase;
+}
+.final h2{
+  position:relative;font-family:"Playfair Display",serif;
+  font-size:clamp(44px,9vw,78px);line-height:1;
+  margin:24px 0 8px;
+}
+.final h2 span{color:#ff6b9a}
+.final .date-big{position:relative;color:#f0b7c9;letter-spacing:5px;font-size:13px;text-transform:uppercase}
+.message{
+  position:relative;max-width:480px;margin:30px auto 0;
+  color:#d8d1d6;line-height:1.8;font-size:15px;
+}
+.signature{position:relative;margin-top:30px;color:#ff9fbd;font-family:"Playfair Display",serif;font-size:20px}
+.replay{
+  position:relative;margin-top:28px;background:#ff4f82;color:#fff;
+  border:0;border-radius:999px;padding:12px 19px;cursor:pointer;
+  box-shadow:0 10px 30px rgba(255,79,130,.25);
+}
+
+.float-heart{
+  position:absolute;bottom:-30px;font-size:18px;
+  animation:rise linear forwards;opacity:.7;
+}
+@keyframes rise{
+  0%{transform:translateY(0) rotate(0) scale(.7);opacity:0}
+  15%{opacity:.8}
+  100%{transform:translateY(-110vh) rotate(25deg) scale(1.2);opacity:0}
+}
+
+.flash{
+  position:fixed;inset:0;background:#fff;opacity:0;
+  pointer-events:none;z-index:30;
+}
+.flash.go{animation:flash .9s ease}
+@keyframes flash{0%{opacity:0}35%{opacity:.85}100%{opacity:0}}
+
+@media(max-width:520px){
+  .envelope-wrap{height:205px}
+  .card{height:175px;padding:20px}
+  .card h2{font-size:23px}
+  .envelope.open .card{transform:translateY(-105px)}
+  .final-card{min-height:470px;border-radius:22px}
+  .message{font-size:14px}
+}
+</style>
+</head>
+
+<body>
+
+<div class="scene" id="scene">
+  <div class="stars" id="stars"></div>
+  <div class="intro" id="intro">
+    <div class="small">A little surprise for you</div>
+    <h1>Something <span>special</span><br>is waiting...</h1>
+    <p>Don't close this yet. ❤️</p>
+    <button class="open-btn" id="startBtn">Open the surprise ✨</button>
+  </div>
+
+  <div class="envelope-wrap" id="envelopeWrap">
+    <div class="envelope" id="envelope">
+      <div class="env-back"></div>
+
+      <div class="card">
+        <div class="mini">A memory from two years ago</div>
+        <h2>Happy First Meetup</h2>
+        <div class="date">13 August 2024 ❤️</div>
+      </div>
+
+      <div class="flap"></div>
+      <div class="env-front"></div>
+      <div class="seal">♥</div>
+    </div>
+  </div>
+</div>
+
+<div class="final" id="final">
+  <div class="final-card">
+    <div class="badge">13 August 2024 · Two Years Ago</div>
+    <h2>Happy <span>First Meetup</span> ❤️</h2>
+    <div class="date-big">13 August 2024 · A day worth remembering</div>
+
+    <p class="message">
+      Two years ago, on 13 August 2024, a simple first meetup became a
+      beautiful memory. Some days pass like any other, but a few stay with
+      us because of the person, the moment, and the feeling they leave behind.
+      Today is simply a little reminder of that special day. ✨
+    </p>
+
+    <div class="signature">Two years later, the memory still feels special. 💗</div>
+    <div style="position:relative;margin-top:10px;color:#aaa0a8;font-size:12px;letter-spacing:1px;">2 YEARS · ONE BEAUTIFUL MEMORY</div>
+    <button class="replay" id="replay">See it again ↻</button>
+  </div>
+</div>
+
+<div class="hearts" id="hearts"></div>
+<div class="flash" id="flash"></div>
+
+<script>
+const intro = document.getElementById("intro");
+const startBtn = document.getElementById("startBtn");
+const scene = document.getElementById("scene");
+const envelopeWrap = document.getElementById("envelopeWrap");
+const envelope = document.getElementById("envelope");
+const final = document.getElementById("final");
+const replay = document.getElementById("replay");
+const hearts = document.getElementById("hearts");
+const flash = document.getElementById("flash");
+const stars = document.getElementById("stars");
+
+for(let i=0;i<55;i++){
+  const s=document.createElement("div");
+  s.className="star";
+  s.style.left=Math.random()*100+"%";
+  s.style.top=Math.random()*100+"%";
+  s.style.animationDelay=(Math.random()*3)+"s";
+  s.style.animationDuration=(1.5+Math.random()*3)+"s";
+  stars.appendChild(s);
+}
+
+function createHeart(){
+  const h=document.createElement("div");
+  h.className="float-heart";
+  h.textContent=Math.random()>.25 ? "♥" : "✦";
+  h.style.left=Math.random()*100+"%";
+  h.style.fontSize=(12+Math.random()*22)+"px";
+  h.style.animationDuration=(4+Math.random()*5)+"s";
+  hearts.appendChild(h);
+  setTimeout(()=>h.remove(),9000);
+}
+
+let heartTimer;
+
+function start(){
+  intro.style.opacity="0";
+  intro.style.transform="scale(.9)";
+  intro.style.pointerEvents="none";
+
+  setTimeout(()=>{
+    envelopeWrap.classList.add("show");
+  },500);
+
+  setTimeout(()=>{
+    envelope.classList.add("open");
+  },1000);
+
+  setTimeout(()=>{
+    flash.classList.add("go");
+    scene.classList.add("hide");
+    final.classList.add("show");
+
+    for(let i=0;i<18;i++) setTimeout(createHeart,i*120);
+    heartTimer=setInterval(createHeart,500);
+  },2500);
+}
+
+startBtn.addEventListener("click",start);
+
+replay.addEventListener("click",()=>{
+  clearInterval(heartTimer);
+  final.classList.remove("show");
+  scene.classList.remove("hide");
+  envelope.classList.remove("open");
+  envelopeWrap.classList.remove("show");
+
+  setTimeout(()=>{
+    intro.style.opacity="1";
+    intro.style.transform="scale(1)";
+    intro.style.pointerEvents="auto";
+  },700);
+});
+
+document.addEventListener("click",e=>{
+  if(e.target.closest("button")) return;
+  if(final.classList.contains("show")){
+    for(let i=0;i<2;i++) createHeart();
+  }
+});
+</script>
+
+</body>
+</html>
